@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mordomo - Login</title>
+
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+    <link rel="stylesheet" href="css/base.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body class="login-page">
+
+
+    <button class="theme-toggle" id="themeToggleBtn" aria-label="Alternar modo">
+        <i class="fa-solid fa-sun"></i>
+        <i class="fa-solid fa-moon"></i>
+    </button>
+
+    <div class="login-container">
+        <form class="login-form" id="loginForm">
+            <div class="login-header">
+                <i class="fa-solid fa-robot logo-icon"></i>
+                <h2>Mordomo</h2>
+                <p>Sistema de Automação</p>
+            </div>
+
+            <div class="input-group">
+                <label for="email">E-mail</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-user"></i>
+                    <input type="email" id="email" name="email" placeholder="seu.email@exemplo.com" required autocomplete="email">
+                </div>
+            </div>
+
+            <div class="input-group">
+                <label for="password">Senha</label>
+                <div class="input-wrapper">
+                    <i class="fa-solid fa-lock"></i>
+                    <input type="password" id="password" name="password" placeholder="Digite sua senha" required autocomplete="current-password">
+                </div>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-full-width">
+                <i class="fa-solid fa-right-to-bracket"></i> Entrar
+            </button>
+
+            <p class="form-error" id="formError"></p>
+        </form>
+    </div>
+
+
+    <div class="dialog-overlay" id="notificationDialog">
+        <div class="dialog-content">
+            <div class="dialog-icon">
+                <i class="fa-solid fa-check-circle"></i>
+            </div>
+            <h3 id="dialogTitle">Sucesso!</h3>
+            <p id="dialogMessage">Sua operação foi concluída.</p>
+            <button class="btn btn-primary" id="dialogCloseBtn">Fechar</button>
+        </div>
+    </div>
+
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script src="js/supabaseClient.js"></script>
+    <script src="js/auth.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

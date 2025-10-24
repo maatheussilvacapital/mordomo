@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mordomo - Sistema de Automação</title>
+
+    <link rel="icon" href="img/favicon.svg" type="image/svg+xml">
+
+    <link rel="stylesheet" href="css/dashboard.css">
+    <link rel="stylesheet" href="css/base.css">
+
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+    <script src="js/supabaseClient.js"></script>
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+</head>
+<body>
+
+
+    <header class="main-header">
+        <div class="header-content">
+            <div class="logo-container-icon">
+                <i class="fa-solid fa-robot logo-icon"></i>
+                <div class="logo-text">
+                    <h1>Mordomo</h1>
+                    <span>Sistema de Automação</span>
+                </div>
+            </div>
+            <nav class="main-nav">
+                <button class="btn btn-secondary" id="loginManagerBtn">
+                    <i class="fa-solid fa-key"></i> Gerenciar Logins
+                </button>
+
+                <button class="btn btn-danger" id="logoutBtn">
+                    <i class="fa-solid fa-right-from-bracket"></i> Sair
+                </button>
+
+                <button class="theme-toggle" id="themeToggleBtn" aria-label="Alternar modo">
+                    <i class="fa-solid fa-sun"></i>
+                    <i class="fa-solid fa-moon"></i>
+                </button>
+            </nav>
+        </div>
+    </header>
+
+
+    <main class="main-container">
+
+
+        <section class="hero-section">
+            <span class="hero-badge"><i class="fa-solid fa-bolt"></i> Execute com rapidez e otimize seu tempo.</span>
+
+            <div class="hero-title-wrapper">
+                <h2 id="welcomeMessage" class="hero-line">Bem-vindo(a)!</h2>
+            </div>
+            <div class="hero-title-wrapper">
+                <h2 class="hero-line">
+                    Baixe seus relatórios
+                </h2>
+            </div>
+             <div class="hero-title-wrapper">
+                <h2 class="hero-line">
+                    <span class="text-accent">automaticamente</span> de forma rápida
+                </h2>
+            </div>
+
+            <p class="hero-line-p">Configure e execute automações para Função, Credbase, Dig e Front de forma ágil e eficiente.</p>
+        </section>
+
+
+        <section class="add-automation-section">
+            <div class="form-group">
+                <label>Selecione o Site</label>
+                <div class="custom-singleselect no-search" id="siteSelect" data-value="">
+                    <button type="button" class="multiselect-trigger">
+                        <span>Escolha um site para automação</span>
+                        <i class="fa-solid fa-chevron-down"></i>
+                    </button>
+                    <div class="multiselect-panel">
+
+                        <ul class="multiselect-list">
+                            <li data-value="Função" data-text="função">Função</li>
+                            <li data-value="Credbase" data-text="credbase">Credbase</li>
+                            <li data-value="Dig" data-text="dig">Dig</li>
+                            <li data-value="Front" data-text="front">Front</li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+            <button class="btn btn-primary" id="addAutomationBtn">
+                <i class="fa-solid fa-plus"></i> Adicionar Automação
+            </button>
+        </section>
+
+
+        <section class="automation-config-section">
+            <div class="config-header">
+                <h3>Automações Configuradas (<span id="automationCount">0</span>)</h3>
+                <button class="btn btn-primary" id="executeAllBtn">
+                    <i class="fa-solid fa-play"></i> Executar
+                </button>
+            </div>
+
+
+            <div class="automation-grid" id="automationGrid">
+
+                <div class="empty-state" id="emptyState">
+                    <div class="empty-icon">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <h4>Nenhuma automação configurada</h4>
+                    <p>Selecione o site e, em seguida, clique em 'Adicionar Automação' para adicionar a tarefa.</p>
+                </div>
+            </div>
+        </section>
+
+
+        <section class="log-console-section hidden" id="logConsoleSection">
+            <h3><i class="fa-solid fa-terminal"></i> Console de Logs</h3>
+            <div class="log-console" id="logConsole">
+
+            </div>
+        </section>
+
+    </main>
+
+
+    <div class="modal-overlay" id="loginManagerModal">
+        <div class="modal-content">
+            <button class="modal-close" id="loginManagerCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-key"></i>
+                <h3>Gerenciador de Logins</h3>
+            </div>
+            <form class="modal-form">
+                <div class="form-group">
+                    <label>Site</label>
+                     <div class="custom-singleselect" id="loginSiteSelectCustom" data-value="Funcao">
+                        <button type="button" class="multiselect-trigger">
+                            <span>Função</span>
+                            <i class="fa-solid fa-chevron-down"></i>
+                        </button>
+                        <div class="multiselect-panel">
+
+                            <ul class="multiselect-list">
+                                <li data-value="Funcao" data-text="função" class="selected">Função</li>
+                                <li data-value="Credbase" data-text="credbase">Credbase</li>
+                                <li data-value="Dig" data-text="dig">Dig</li>
+                                <li data-value="Front" data-text="front">Front</li>
+                            </ul>
+                        </div>
+                    </div>
+                    <input type="hidden" id="loginSiteSelect" value="Funcao">
+                </div>
+                <div class="form-group">
+                    <label for="loginUsername">Usuário</label>
+                    <input type="text" id="loginUsername" placeholder="Digite o usuário">
+                </div>
+                <div class="form-group">
+                    <label for="loginPassword">Senha</label>
+                    <input type="password" id="loginPassword" placeholder="Digite a senha">
+                </div>
+                <div class="modal-actions">
+                    <button type="button" class="btn btn-danger" id="removeLoginBtn">
+                        <i class="fa-solid fa-trash"></i> Remover
+                    </button>
+                    <button type="submit" class="btn btn-primary" id="saveLoginBtn">
+                        <i class="fa-solid fa-save"></i> Salvar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="modal-overlay" id="2faModal">
+         <div class="modal-content">
+            <button class="modal-close" id="2faCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-shield-halved"></i>
+                <h3>Verificação 2FA (Credbase)</h3>
+            </div>
+            <form class="modal-form" id="2faForm">
+                <p>Insira o código 2FA para continuar a automação do Credbase.</p>
+                <div class="form-group">
+                    <label for="2faCode">Código de 6 dígitos</label>
+                    <input type="text" id="2faCode" placeholder="123456" maxlength="6" required>
+                </div>
+                <div class="modal-actions">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fa-solid fa-check"></i> Validar
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+
+    <div class="dialog-overlay" id="notificationDialog">
+        <div class="dialog-content">
+            <div class="dialog-icon">
+                <i class="fa-solid fa-check-circle"></i>
+            </div>
+            <h3 id="dialogTitle">Sucesso!</h3>
+            <p id="dialogMessage">Sua operação foi concluída.</p>
+            <p class="dialog-log-message" id="dialogLogMessage"></p>
+            <div class="dialog-actions">
+                <button class="btn btn-danger" id="dialogCancelBtn">
+                     <i class="fa-solid fa-ban"></i> Cancelar Operação
+                </button>
+                <button class="btn btn-primary" id="dialogCloseBtn">Fechar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="empregadorModal">
+        <div class="modal-content modal-large">
+            <button class="modal-close" id="empregadorModalCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-building-user"></i>
+                <h3>Selecionar Empregador(es)</h3>
+            </div>
+            <div class="modal-body">
+                <div class="form-group">
+                    <input type="text" id="empregadorSearchInput" placeholder="Buscar por Código ou Descrição...">
+                </div>
+                <div class="table-container">
+                    <table id="empregadorTable">
+                        <thead>
+                            <tr>
+                                <th>Código</th>
+                                <th>Descrição</th>
+                                <th>
+                                    <button class="btn btn-secondary btn-sm" id="selectAllEmpregadoresBtn">Marcar Todos</button>
+                                    <button class="btn btn-secondary btn-sm" id="deselectAllEmpregadoresBtn">Desmarcar Todos</button>
+                                </th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+            <div class="modal-actions">
+                <span id="empregadorSelectionCount">0 selecionado(s)</span>
+                <button type="button" class="btn btn-secondary" id="empregadorModalCancelBtn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="empregadorModalConfirmBtn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+    <div class="modal-overlay" id="employerTagModal">
+        <div class="modal-content modal-large modal-tags">
+            <button class="modal-close" id="employerTagModalCloseBtn"><i class="fa-solid fa-xmark"></i></button>
+            <div class="modal-header">
+                <i class="fa-solid fa-building-user"></i>
+                <h3>Selecionar Empregador(es)</h3>
+            </div>
+            <div class="modal-body">
+                <div class="employer-filters">
+                    <div class="form-group">
+                        <label for="employerTagSearchInput">Pesquisar na lista...</label>
+                        <input type="text" id="employerTagSearchInput" placeholder="Digite o nome do empregador">
+                    </div>
+
+                    <div class="form-group">
+                        <label for="employerTagFilterSelect">Filtrar por Status:</label>
+                        <div class="custom-singleselect no-search" id="employerTagFilterSelect" data-value="todos">
+                            <button type="button" class="multiselect-trigger">
+                                <span>Todos</span>
+                                <i class="fa-solid fa-chevron-down"></i>
+                            </button>
+                            <div class="multiselect-panel">
+                                <ul class="multiselect-list">
+                                    <li data-value="todos" data-text="todos" class="selected">Todos</li>
+                                    <li data-value="marcados" data-text="marcados">Marcados</li>
+                                    <li data-value="desmarcados" data-text="desmarcados">Desmarcados</li>
+                                </ul>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="tag-container" id="employerTagContainer">
+
+                </div>
+            </div>
+            <div class="modal-actions">
+                <span id="employerTagSelectionCount">0 selecionado(s)</span>
+                <button type="button" class="btn btn-secondary" id="employerTagModalCancelBtn">Cancelar</button>
+                <button type="button" class="btn btn-primary" id="employerTagModalConfirmBtn">Confirmar</button>
+            </div>
+        </div>
+    </div>
+
+
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/socket.io/4.7.5/socket.io.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/gsap/3.12.5/gsap.min.js"></script>
+
+    <script src="js/supabaseClient.js"></script>
+
+    <script src="js/automationLists.js"></script>
+    <script src="js/dashboard.js"></script>
+    <script src="js/main.js"></script>
+</body>
+</html>

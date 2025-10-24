@@ -1,0 +1,22 @@
+# Ambiente Virtual
+venv/
+*/venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+*$py.class
+
+# Arquivos de IDE/Editor
+.vscode/
+.idea/
+
+# Arquivos de Sistema Operacional
+.DS_Store
+Thumbs.db
+
+# Arquivos de dependências locais (se houver)
+node_modules/
+
+# Arquivos de ambiente (se contiverem segredos)
+.env
